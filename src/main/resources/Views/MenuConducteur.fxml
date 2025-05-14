@@ -17,7 +17,7 @@
                <graphic>
                   <ImageView fitHeight="56.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true">
                      <image>
-                        <Image url="@../Images/profil.png" />
+                        <Image url="@../images/profil.png" />
                      </image>
                   </ImageView>
                </graphic></Button>
@@ -36,7 +36,7 @@
                <graphic>
                   <ImageView fitHeight="42.0" fitWidth="58.0" pickOnBounds="true" preserveRatio="true">
                      <image>
-                        <Image url="@../Images/deconn.png" />
+                        <Image url="@../images/deconn.png" />
                      </image>
                   </ImageView>
                </graphic>

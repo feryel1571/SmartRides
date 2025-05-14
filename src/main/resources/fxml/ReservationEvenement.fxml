@@ -21,7 +21,7 @@
             <Pane HBox.hgrow="ALWAYS" />
             <ImageView fitHeight="40" fitWidth="40" preserveRatio="true">
                 <image>
-                    <Image url="@/images/smartrides.png" />
+                    <Image url="@/images/smartrides.jpg" />
                 </image>
             </ImageView>
         </HBox>

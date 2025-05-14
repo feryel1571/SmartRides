@@ -29,7 +29,7 @@
 
             <ImageView fitHeight="220.0" fitWidth="280.0" preserveRatio="true" pickOnBounds="true">
                 <image>
-                    <Image url="@../Images/smartrides.jpg"/>
+                    <Image url="@../images/smartrides1.jpg"/>
                 </image>
             </ImageView>
         </VBox>
