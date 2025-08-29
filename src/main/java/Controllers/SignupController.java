@@ -13,6 +13,7 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 import services.UserService;
 import javafx.event.ActionEvent;
+
 import java.io.IOException;
 import java.sql.Date;
 import java.time.LocalDate;
@@ -20,6 +21,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class SignupController {
+
     @FXML
     private TextField nomField;
     @FXML
@@ -42,18 +44,28 @@ public class SignupController {
     private TextField permisField;
     @FXML
     private Button signupButton;
+    @FXML
+    private Button backbutton;
 
     private UserService userService = new UserService();
 
     @FXML
-    private Button backbutton;
-
-    @FXML
     public void initialize() {
         roleComboBox.getItems().addAll("PASSAGER", "CONDUCTEUR");
+
         roleComboBox.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
-            driverFields.setVisible("CONDUCTEUR".equals(newVal));
-            driverFields.setManaged("CONDUCTEUR".equals(newVal));
+            boolean isDriver = "CONDUCTEUR".equals(newVal);
+            driverFields.setVisible(isDriver);
+            driverFields.setManaged(isDriver);
+        });
+
+        // Empêche les dates trop récentes (moins de 18 ans)
+        dateNaissanceField.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate date, boolean empty) {
+                super.updateItem(date, empty);
+                setDisable(empty || date.isAfter(LocalDate.now().minusYears(18)));
+            }
         });
 
         signupButton.setOnAction(event -> handleSignup());
@@ -74,16 +86,39 @@ public class SignupController {
             return;
         }
 
+        // Validation âge
+        if (!isAtLeast18YearsOld(dateNaissance)) {
+            showAlert("Erreur", "Vous devez avoir au moins 18 ans pour vous inscrire.");
+            return;
+        }
+
         // Validation email
         if (!isValidEmail(email)) {
             showAlert("Erreur", "L'email saisi n'est pas valide.");
             return;
         }
 
-        // Validation des conducteurs
-        if ("CONDUCTEUR".equals(role) && (cinField.getText().isEmpty() || permisField.getText().isEmpty())) {
-            showAlert("Erreur", "Pour les conducteurs, le CIN et le permis sont obligatoires.");
+        // Validation téléphone tunisien : 8 chiffres et commence par 2, 4, 5, 7 ou 9
+        if (!telephone.matches("^[24579]\\d{7}$")) {
+            showAlert("Erreur", "Le numéro de téléphone doit contenir exactement 8 chiffres et commencer par 2, 4, 5, 7 ou 9.");
             return;
+        }
+
+        // Validation des conducteurs
+        if ("CONDUCTEUR".equals(role)) {
+            String cin = cinField.getText().trim();
+            String permis = permisField.getText().trim();
+
+            if (cin.isEmpty() || permis.isEmpty()) {
+                showAlert("Erreur", "Pour les conducteurs, le CIN et le permis sont obligatoires.");
+                return;
+            }
+
+            // Validation du CIN : exactement 8 chiffres
+            if (!cin.matches("\\d{8}")) {
+                showAlert("Erreur", "Le CIN doit comporter exactement 8 chiffres.");
+                return;
+            }
         }
 
         // Création de l'utilisateur
@@ -103,6 +138,10 @@ public class SignupController {
             showAlert("Erreur", "L'inscription a échoué. Veuillez réessayer.");
         }
     }
+        private boolean isAtLeast18YearsOld(LocalDate dateNaissance) {
+        LocalDate today = LocalDate.now();
+        return dateNaissance != null && (dateNaissance.plusYears(18).isBefore(today) || dateNaissance.plusYears(18).isEqual(today));
+    }
 
     private boolean isAnyFieldEmpty(String nom, String prenom, String email, String password, String telephone, LocalDate dateNaissance, String role) {
         return nom.isEmpty() || prenom.isEmpty() || email.isEmpty() || password.isEmpty() ||
@@ -115,6 +154,8 @@ public class SignupController {
         Matcher matcher = pattern.matcher(email);
         return matcher.matches();
     }
+
+
 
     private void loadLoginPage() {
         try {
@@ -133,12 +174,11 @@ public class SignupController {
         alert.setContentText(content);
         alert.showAndWait();
     }
+
     @FXML
     void onbackbuttonclicked(ActionEvent event) {
         // Obtenir la fenêtre actuelle
         Stage currentStage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-
-        // Fermer la fenêtre actuelle
         currentStage.close();
 
         // Ouvrir la fenêtre de connexion (Login)
@@ -152,19 +192,14 @@ public class SignupController {
             newStage.setScene(scene);
             newStage.setTitle("Connexion - SmartRides");
 
-            // Obtenir les dimensions de l'écran
+            // Adapter la taille à l'écran
             Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
-
-            // Redimensionner la fenêtre pour qu'elle occupe initialement tout l'écran
             newStage.setWidth(screenBounds.getWidth());
             newStage.setHeight(screenBounds.getHeight());
 
-            // Afficher la fenêtre
             newStage.show();
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
-
-
 }

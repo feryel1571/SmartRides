@@ -16,6 +16,7 @@ import services.ServiceEvenement;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 
+import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -27,13 +28,13 @@ public class AccueilConducteurController {
     @FXML
     public void initialize() {
         loadEvents();
-        Utilisateur user =UserSession.getCurrentUser();
     }
 
     private void loadEvents() {
         try {
+            Utilisateur user = UserSession.getCurrentUser(); // Utilisateur connecté
             ServiceEvenement service = new ServiceEvenement();
-            List<Evenement> events = service.getAll();
+            List<Evenement> events = service.getByCreateur(user.getId_utilisateur()); // Seulement ses événements
             eventsList.getChildren().clear();
 
             for (Evenement event : events) {
@@ -60,16 +61,11 @@ public class AccueilConducteurController {
                 HBox buttonsBox = new HBox(10);
                 buttonsBox.setAlignment(Pos.CENTER);
 
-
-
-
-
-                // ✅ Nouveau bouton Afficher (spécifique à chaque carte)
                 Button afficherButton = new Button("Afficher");
                 afficherButton.getStyleClass().add("afficher-button");
                 afficherButton.setOnAction(e -> afficherEvenementDepuisCarte(event));
 
-                buttonsBox.getChildren().addAll( afficherButton);
+                buttonsBox.getChildren().addAll(afficherButton);
 
                 eventCard.getChildren().addAll(
                         titleLabel,
@@ -104,8 +100,6 @@ public class AccueilConducteurController {
             showAlert("Erreur", "Erreur lors du chargement de la page Afficher");
         }
     }
-
-
 
     private void viewEventDetails(Evenement event) {
         try {
@@ -192,7 +186,6 @@ public class AccueilConducteurController {
         }
     }
 
-
     @FXML
     private void allerAjouterEvenement(ActionEvent event) {
         try {
@@ -206,4 +199,28 @@ public class AccueilConducteurController {
             showAlert("Erreur", "Erreur lors du chargement de la page d'ajout");
         }
     }
+    public void allermenuconducteur(ActionEvent actionEvent) { try {
+        // Load the AcceuilReclamation FXML
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/Views/MenuConducteur.fxml"));
+        Parent root = loader.load();
+
+        // Create a new scene with the loaded FXML
+        Scene scene = new Scene(root);
+
+        // Get the current stage
+        Stage stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
+
+        // Set the new scene
+        stage.setScene(scene);
+        stage.setTitle("Menuconducteur");
+        stage.show();
+    } catch (IOException e) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Erreur");
+        alert.setHeaderText("Erreur de navigation");
+        alert.setContentText("Une erreur est survenue lors de la navigation: " + e.getMessage());
+        alert.showAndWait();
+    }
+    }
+
 }

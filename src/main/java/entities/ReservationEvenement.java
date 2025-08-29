@@ -10,26 +10,29 @@ public class ReservationEvenement {
     private LocalDate dateReservation;
     private String statut_reservation;
     private double prix;
+    private String nomUtilisateur;
+    private String titreEvenement;
+
 
     public ReservationEvenement() {
     }
 
-    public ReservationEvenement(int idEvenement, int idUtilisateur, int nbPlaces, LocalDate dateReservation, String statut, double prix) {
+    public ReservationEvenement(int idEvenement, int idUtilisateur, int nbPlaces, LocalDate dateReservation, String statut_reservation, double prix) {
         this.idEvenement = idEvenement;
         this.idUtilisateur = idUtilisateur;
         this.nbPlaces = nbPlaces;
         this.dateReservation = dateReservation;
-        this.statut_reservation = statut;
+        this.statut_reservation = getStatut_reservation();
         this.prix = prix;
     }
 
-    public ReservationEvenement(int id, int idEvenement, int idUtilisateur, int nbPlaces, LocalDate dateReservation, String statut, double prix) {
+    public ReservationEvenement(int id, int idEvenement, int idUtilisateur, int nbPlaces, LocalDate dateReservation, String statut_reservation, double prix) {
         this.id = id;
         this.idEvenement = idEvenement;
         this.idUtilisateur = idUtilisateur;
         this.nbPlaces = nbPlaces;
         this.dateReservation = dateReservation;
-        this.statut_reservation = statut;
+        this.statut_reservation = statut_reservation;
         this.prix = prix;
     }
 
@@ -40,7 +43,7 @@ public class ReservationEvenement {
     public int getIdUtilisateur() { return idUtilisateur; }
     public int getNbPlaces() { return nbPlaces; }
     public LocalDate getDateReservation() { return dateReservation; }
-    public String getStatut() { return statut_reservation; }
+    public String getStatut_reservation() { return statut_reservation; }
     public double getPrix() { return prix; }
 
     // Setters
@@ -49,7 +52,7 @@ public class ReservationEvenement {
     public void setIdUtilisateur(int idUtilisateur) { this.idUtilisateur = idUtilisateur; }
     public void setNbPlaces(int nbPlaces) { this.nbPlaces = nbPlaces; }
     public void setDateReservation(LocalDate dateReservation) { this.dateReservation = dateReservation; }
-    public void setStatut(String statut) { this.statut_reservation = statut; }
+    public void setStatut_reservation(String statut) { this.statut_reservation = statut; }
     public void setPrix(double prix) { this.prix = prix; }
 
     @Override
@@ -60,9 +63,22 @@ public class ReservationEvenement {
                 ", idUtilisateur=" + idUtilisateur +
                 ", nbPlaces=" + nbPlaces +
                 ", dateReservation=" + dateReservation +
-                ", statut='" + statut_reservation + '\'' +
+                ", statutReservation='" + statut_reservation + '\'' +
                 ", prix=" + prix +
                 '}';
     }
-}
+    public String getNomUtilisateur() {
+        return nomUtilisateur;
+    }
+    public void setNomUtilisateur(String nomUtilisateur) {
+        this.nomUtilisateur = nomUtilisateur;
+    }
 
+    public String getTitreEvenement() {
+        return titreEvenement;
+    }
+    public void setTitreEvenement(String titreEvenement) {
+        this.titreEvenement = titreEvenement;
+    }
+
+}

@@ -1,10 +1,13 @@
 package controllers;
 
 import entities.Evenement;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
@@ -97,5 +100,29 @@ public class AccueilAdminController {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+    public void allermenuadmin(ActionEvent actionEvent) {
+        try {
+        // Load the AcceuilReclamation FXML
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/Views/MenuAdmin.fxml"));
+        Parent root = loader.load();
+
+        // Create a new scene with the loaded FXML
+        Scene scene = new Scene(root);
+
+        // Get the current stage
+        Stage stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
+
+        // Set the new scene
+        stage.setScene(scene);
+        stage.setTitle("Menuadmin");
+        stage.show();
+    } catch (IOException e) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Erreur");
+        alert.setHeaderText("Erreur de navigation");
+        alert.setContentText("Une erreur est survenue lors de la navigation: " + e.getMessage());
+        alert.showAndWait();
+    }
     }
 }

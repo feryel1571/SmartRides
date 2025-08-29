@@ -47,7 +47,7 @@
             </ScrollPane>
 
             <HBox spacing="10">
-                <Button text="Déconnexion" styleClass="btn-primary"/>
+                <Button text="Menu" styleClass="btn-primary" onAction="#allermenuadmin"/>
             </HBox>
         </VBox>
     </center>

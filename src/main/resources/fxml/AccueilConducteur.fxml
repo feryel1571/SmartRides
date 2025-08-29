@@ -16,7 +16,7 @@
         <HBox alignment="TOP_RIGHT" style="-fx-padding: 20 20 0 0;" spacing="10">
             <Button text="Ajouter Événement" styleClass="add-button" onAction="#allerAjouterEvenement"/>
             <Button text="Voir Réservations" styleClass="reservation-button" onAction="#allerConsulterReservation"/>
-            <Button text="Déconnexion"  styleClass="logout-button"/>
+            <Button text="Menu"  styleClass="logout-button" onAction="#allermenuconducteur"/>
         </HBox>
     </top>
 

@@ -13,10 +13,18 @@ import java.util.Map;
 
 
 public class UserService {
+    private Connection connection;
+
+    // Constructeur pour établir la connexion avec la base de données
+    public UserService() {
+
+        // Remplace par ta propre configuration de connexion JDBC
+        connection = MyDatabase.getInstance().getConnection();
+    }
 
 
 
-    public boolean ajouter(Utilisateur user) {
+        public boolean ajouter(Utilisateur user) {
         return register(user);
     }
 
@@ -275,6 +283,76 @@ public class UserService {
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
+    }
+    public Utilisateur getById(int id) {
+        Utilisateur utilisateur = null;
+        String query = "SELECT * FROM utilisateur WHERE id_utilisateur = ?";
+
+        try (Connection conn = MyDatabase.getInstance().getConnection();  // Use your DB connection method
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+
+            pstmt.setInt(1, id);
+            ResultSet rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                utilisateur = new Utilisateur();
+                utilisateur.setId_utilisateur(rs.getInt("id_utilisateur"));
+                utilisateur.setNom(rs.getString("nom"));
+                utilisateur.setPrenom(rs.getString("prenom"));
+                utilisateur.setEmail(rs.getString("email"));
+                utilisateur.setMdp(rs.getString("mdp"));
+                utilisateur.setTelephone(rs.getString("telephone"));
+                utilisateur.setRole(rs.getString("role"));
+                utilisateur.setDate_naissance(rs.getDate("date_naissance"));
+                utilisateur.setCin(rs.getString("cin"));
+                utilisateur.setPermis(rs.getString("permis"));
+                utilisateur.setApproved(rs.getBoolean("isApproved")); // If this column exists
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace(); // You can log this instead
+        }
+
+        return utilisateur;
+    }
+    public Utilisateur getUserById(int id) {
+        String query = "SELECT * FROM utilisateur WHERE id_utilisateur = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+            stmt.setInt(1, id);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                System.out.println("Utilisateur trouvé dans la base de données");
+                Utilisateur u = new Utilisateur(
+                        rs.getString("nom"),
+                        rs.getString("prenom"),
+                        rs.getString("email"),
+                        rs.getString("mdp"),
+                        rs.getString("telephone"),
+                        rs.getString("role"),
+                        rs.getDate("date_naissance")
+                );
+
+                u.setId_utilisateur(rs.getInt("id_utilisateur"));
+                u.setApproved(rs.getBoolean("isApproved"));
+
+                System.out.println("Utilisateur créé avec succès : " + u);
+                return u;
+            } else {
+                System.err.println("Aucun utilisateur trouvé avec l'ID : " + id);
+                // Vérifions si la table existe et contient des données
+                try (Statement checkStmt = connection.createStatement()) {
+                    ResultSet countRs = checkStmt.executeQuery("SELECT COUNT(*) FROM utilisateur");
+                    if (countRs.next()) {
+                        System.out.println("Nombre total d'utilisateurs dans la base : " + countRs.getInt(1));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Erreur lors de la récupération de l'utilisateur : " + e.getMessage());
+            e.printStackTrace();
+        }
+        return null;
     }
 
 

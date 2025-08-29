@@ -32,21 +32,15 @@ public class ServiceEvenement {
         System.out.println("Rows affected by insert: " + affectedRows);
 
         if (affectedRows > 0) {
-            ResultSet generatedKeys = null;
-            try {
-                generatedKeys = ps.getGeneratedKeys();
-                if (generatedKeys.next()) {
-                    int generatedId = generatedKeys.getInt(1);
-                    System.out.println("Generated ID: " + generatedId);
-                    e.setIdEvenement(generatedId);
-                } else {
-                    System.out.println("No ID was generated");
-                }
-            } finally {
-                if (generatedKeys != null) {
-                    generatedKeys.close();
-                }
+            ResultSet generatedKeys = ps.getGeneratedKeys();
+            if (generatedKeys.next()) {
+                int generatedId = generatedKeys.getInt(1);
+                System.out.println("Generated ID: " + generatedId);
+                e.setIdEvenement(generatedId);
+            } else {
+                System.out.println("No ID was generated");
             }
+            generatedKeys.close();
         }
     }
 
@@ -57,11 +51,33 @@ public class ServiceEvenement {
         ResultSet rs = st.executeQuery(sql);
 
         while (rs.next()) {
-            int id = rs.getInt("id_evenement");
-            System.out.println("Retrieved event with ID: " + id);
-
             Evenement e = new Evenement(
-                    id,
+                    rs.getInt("id_evenement"),
+                    rs.getString("titre"),
+                    rs.getString("description"),
+                    rs.getString("lieu"),
+                    rs.getDate("date_debut").toLocalDate(),
+                    rs.getDate("date_fin").toLocalDate(),
+                    rs.getTimestamp("heure").toLocalDateTime(),
+                    rs.getInt("id_createur"),
+                    rs.getString("type_evenement")
+            );
+            liste.add(e);
+        }
+
+        return liste;
+    }
+
+    public List<Evenement> getByCreateur(int idCreateur) throws SQLException {
+        List<Evenement> liste = new ArrayList<>();
+        String sql = "SELECT * FROM evenement WHERE id_createur = ?";
+        PreparedStatement ps = connection.prepareStatement(sql);
+        ps.setInt(1, idCreateur);
+        ResultSet rs = ps.executeQuery();
+
+        while (rs.next()) {
+            Evenement e = new Evenement(
+                    rs.getInt("id_evenement"),
                     rs.getString("titre"),
                     rs.getString("description"),
                     rs.getString("lieu"),
@@ -78,7 +94,6 @@ public class ServiceEvenement {
     }
 
     public void supprimer(int id) throws SQLException {
-        // First check if the event exists
         String checkSql = "SELECT COUNT(*) FROM evenement WHERE id_evenement = ?";
         PreparedStatement checkPs = connection.prepareStatement(checkSql);
         checkPs.setInt(1, id);
@@ -90,7 +105,6 @@ public class ServiceEvenement {
             throw new SQLException("L'événement avec l'ID " + id + " n'existe pas");
         }
 
-        // If it exists, proceed with deletion
         String deleteSql = "DELETE FROM evenement WHERE id_evenement = ?";
         PreparedStatement deletePs = connection.prepareStatement(deleteSql);
         deletePs.setInt(1, id);
@@ -118,7 +132,6 @@ public class ServiceEvenement {
         int rowsAffected = ps.executeUpdate();
         System.out.println("Rows affected by update: " + rowsAffected);
     }
-
 
     public void accepterEvenement(int id) throws SQLException {
         String query = "UPDATE evenement SET statut_evenement = 'Accepté' WHERE id_evenement = ?";
@@ -157,6 +170,4 @@ public class ServiceEvenement {
 
         return liste;
     }
-
-
 }

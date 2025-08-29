@@ -12,7 +12,6 @@ public interface IService<T> {
 
     List<T> recuperer() throws SQLException;
 
-
     // Not used
-    boolean getAll();
+    //boolean getAll();
 }

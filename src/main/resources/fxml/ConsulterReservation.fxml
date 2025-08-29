@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane styleClass="main-background" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.ConsulterReservationController">
+<BorderPane prefHeight="543.0" prefWidth="1367.0" styleClass="main-background" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.ConsulterReservationController">
 
     <top>
         <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 20;">
@@ -19,21 +19,21 @@
     </top>
 
     <center>
-        <ScrollPane fitToWidth="true" style="-fx-padding: 20;">
+        <ScrollPane fitToWidth="true" prefHeight="440.0" prefWidth="1351.0" style="-fx-padding: 20;">
             <VBox fx:id="reservationsList" spacing="15">
-            <children>
-                <TableView fx:id="tableReservation" prefHeight="400" VBox.vgrow="ALWAYS">
-                    <columns>
-                        <TableColumn fx:id="colEvent" text="Événement" prefWidth="100" />
-                        <TableColumn fx:id="colUser" text="Utilisateur" prefWidth="100" />
-                        <TableColumn fx:id="colPlaces" text="Places" prefWidth="75" />
-                        <TableColumn fx:id="colDate" text="Date Réservation" prefWidth="125" />
-                        <TableColumn fx:id="colStatut" text="Statut" prefWidth="100" />
-                        <TableColumn fx:id="colPrix" text="Prix" prefWidth="75" />
-                        <TableColumn fx:id="colActions" text="Actions" prefWidth="200" />
-                    </columns>
-                </TableView>
-            </children></VBox>
+                <children>
+                    <TableView fx:id="tableReservation" prefHeight="400" prefWidth="1236.0" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colEvent" prefWidth="199.9999656677246" text="Événement" />
+                            <TableColumn fx:id="colUser" minWidth="0.0" prefWidth="209.6000518798828" text="Utilisateur" />
+                            <TableColumn fx:id="colPlaces" prefWidth="186.39996337890625" text="Places" />
+                            <TableColumn fx:id="colDate" minWidth="0.0" prefWidth="214.4000244140625" text="Date Réservation" />
+                            <TableColumn fx:id="colStatut_reservation" minWidth="0.0" prefWidth="181.5999755859375" text="Statut" />
+                            <TableColumn fx:id="colPrix" minWidth="0.0" prefWidth="136.00006103515625" text="Prix" />
+                            <TableColumn fx:id="colActions" prefWidth="198.4000244140625" text="Actions" />
+                        </columns>
+                    </TableView>
+                </children></VBox>
         </ScrollPane>
     </center>
 

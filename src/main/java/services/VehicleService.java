@@ -98,7 +98,7 @@ public class VehicleService {
                 "", "", "", "", "", "", null // Remplis si tu veux charger l'utilisateur complet
         );
         user.setId_utilisateur(resultSet.getInt("id_utilisateur"));
-        return new Vehicule(
+        Vehicule v= new Vehicule(
                 user,
                 resultSet.getString("marque"),
                 resultSet.getString("modele"),
@@ -106,6 +106,8 @@ public class VehicleService {
                 resultSet.getString("matricule"),
                 resultSet.getInt("nbre_places")
         );
+        v.setId_vehicule(resultSet.getInt("id_vehicule"));
+      return v;
     }
     public Vehicule getVehiculeByUserId(int userId) {
         Vehicule vehicule = null;
@@ -129,6 +131,51 @@ public class VehicleService {
             e.printStackTrace();
         }
         return vehicule;
+    }
+    public List<Vehicule> getVehiculesByIdUtilisateur(int idUtilisateur) {
+        List<Vehicule> vehicules = new ArrayList<>();
+        String query = "SELECT * FROM vehicule WHERE id_utilisateur = ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, idUtilisateur);
+            ResultSet resultSet = statement.executeQuery();
+            while (resultSet.next()) {
+                Vehicule v = createVehiculeFromResultSet(resultSet);
+                vehicules.add(v);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return vehicules;
+    }
+    public Vehicule getVehiculeByMatricule(String matricule) {
+        String query = "SELECT * FROM vehicule WHERE matricule = ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, matricule);
+            ResultSet resultSet = statement.executeQuery();
+
+            if (resultSet.next()) {
+                // Créer un objet Vehicule à partir du ResultSet
+                return createVehiculeFromResultSet(resultSet);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null; // Retourne null si aucun véhicule n'est trouvé
+    }
+    public Vehicule getVehiculeByIdVehicule(int idVehicule) {
+        String query = "SELECT * FROM vehicule WHERE id_vehicule = ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, idVehicule);
+            ResultSet resultSet = statement.executeQuery();
+
+            if (resultSet.next()) {
+                // Créer un objet Vehicule à partir du ResultSet
+                return createVehiculeFromResultSet(resultSet);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null; // Retourne null si aucun véhicule trouvé
     }
 
 }

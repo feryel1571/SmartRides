@@ -71,4 +71,88 @@ public class MenuAdminController {
             e.printStackTrace();
         }
     }
+    @FXML
+    public void accueilAdminReponse(ActionEvent actionEvent) {
+        try {
+            // Charger le fichier FXML de l'interface admin
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/AccueilReponseAdmin.fxml"));
+            Parent root = loader.load();
+
+            // Obtenir la scène depuis l’événement
+            Stage stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
+
+            // Définir la nouvelle scène
+            Scene scene = new Scene(root);
+            stage.setScene(scene);
+            stage.setTitle("Accueil Admin");
+            stage.show();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void accueiladmin(ActionEvent event) {
+        try {
+            // Charger la vue Login.fxml
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/admintrajet.fxml"));
+            Parent root = loader.load();
+
+            // Créer une nouvelle scène pour le login
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            Scene scene = new Scene(root);
+
+            // Appliquer la nouvelle scène à la fenêtre
+            stage.setScene(scene);
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    @FXML
+    public void postcomm(ActionEvent actionEvent) {
+        try {
+            // Charger le fichier FXML de l'interface admin
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/SideNavBarAdmin.fxml"));
+            Parent root = loader.load();
+
+            // Obtenir la scène depuis l’événement
+            Stage stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
+
+            // Définir la nouvelle scène
+            Scene scene = new Scene(root);
+            stage.setScene(scene);
+            stage.setTitle("Accueil Admin");
+            stage.show();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    @FXML
+    public void locadmin(ActionEvent actionEvent) {
+        try {
+            // Charger le fichier FXML de l'interface admin
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/AnoncesAccueil.fxml"));
+            Parent root = loader.load();
+
+            // Obtenir la scène depuis l’événement
+            Stage stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
+
+            // Définir la nouvelle scène
+            Scene scene = new Scene(root);
+            stage.setScene(scene);
+            stage.setTitle("Accueil Admin");
+            stage.show();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+
+
+
+
 }

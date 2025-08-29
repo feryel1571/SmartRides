@@ -1,6 +1,7 @@
 package controllers;
 
 import entities.ReservationEvenement;
+import entities.Utilisateur;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -20,12 +21,12 @@ import java.util.List;
 public class ConsulterReservationController {
 
     @FXML private TableView<ReservationEvenement> tableReservation;
-   // @FXML private TableColumn<ReservationEvenement, Integer> colId;
-    @FXML private TableColumn<ReservationEvenement, Integer> colEvent;
-    @FXML private TableColumn<ReservationEvenement, Integer> colUser;
+    // @FXML private TableColumn<ReservationEvenement, Integer> colId;
+    @FXML private TableColumn<ReservationEvenement, String> colEvent;
+    @FXML private TableColumn<ReservationEvenement, String> colUser;
     @FXML private TableColumn<ReservationEvenement, Integer> colPlaces;
     @FXML private TableColumn<ReservationEvenement, String> colDate;
-    @FXML private TableColumn<ReservationEvenement, String> colStatut;
+    @FXML private TableColumn<ReservationEvenement, String> colStatut_reservation;
     @FXML private TableColumn<ReservationEvenement, Double> colPrix;
     @FXML private TableColumn<ReservationEvenement, Void> colActions;
     @FXML private Button retourAccueil;
@@ -35,17 +36,18 @@ public class ConsulterReservationController {
     @FXML
     public void initialize() {
         try {
+            Utilisateur user = UserSession.getCurrentUser(); // Utilisateur connecté
             //colId.setCellValueFactory(new PropertyValueFactory<>("idReservation"));
-            colEvent.setCellValueFactory(new PropertyValueFactory<>("idEvenement"));
-            colUser.setCellValueFactory(new PropertyValueFactory<>("idUtilisateur"));
+            colEvent.setCellValueFactory(new PropertyValueFactory<>("titreEvenement"));
+            colUser.setCellValueFactory(new PropertyValueFactory<>("nomUtilisateur"));
             colPlaces.setCellValueFactory(new PropertyValueFactory<>("nbPlaces"));
             colDate.setCellValueFactory(new PropertyValueFactory<>("dateReservation"));
-            colStatut.setCellValueFactory(new PropertyValueFactory<>("statut"));
+            colStatut_reservation.setCellValueFactory(new PropertyValueFactory<>("statut_reservation"));
             colPrix.setCellValueFactory(new PropertyValueFactory<>("prix"));
 
             addButtonToTable();
 
-            List<ReservationEvenement> reservations = service.recuperer();
+            List<ReservationEvenement> reservations = service.getReservationsAvecNomsEtTitresPourConducteur(user.getId_utilisateur());
             ObservableList<ReservationEvenement> data = FXCollections.observableArrayList(reservations);
             tableReservation.setItems(data);
 
@@ -69,7 +71,7 @@ public class ConsulterReservationController {
                     ReservationEvenement r = getTableView().getItems().get(getIndex());
                     try {
                         service.accepterReservation(r.getIdReservation());
-                        r.setStatut("acceptée");
+                        r.setStatut_reservation("acceptée");
                         tableReservation.refresh();
                     } catch (Exception e) {
                         showAlert("Erreur", "Erreur lors de l'acceptation.", Alert.AlertType.ERROR);
@@ -80,7 +82,7 @@ public class ConsulterReservationController {
                     ReservationEvenement r = getTableView().getItems().get(getIndex());
                     try {
                         service.refuserReservation(r.getIdReservation());
-                        r.setStatut("refusée");
+                        r.setStatut_reservation("refusée");
                         tableReservation.refresh();
                     } catch (Exception e) {
                         showAlert("Erreur", "Erreur lors du refus.", Alert.AlertType.ERROR);

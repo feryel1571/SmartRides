@@ -1,3 +1,4 @@
+
 package controllers;
 
 import entities.Evenement;
@@ -16,14 +17,18 @@ import javafx.geometry.Insets;
 import services.MeteoService;
 import services.ServiceReservationEvenement;
 
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.text.NumberFormat;
 import java.time.LocalDate;
+import java.util.Locale;
 
 public class ReservationEvenementController {
 
     @FXML private VBox eventDetails;
     @FXML private TextField nbPlacesField;
     @FXML private Label prixLabel;
-    @FXML private Label meteoLabel; // 👈 Nouveau label météo
+    @FXML private Label meteoLabel;
 
     private Evenement selectedEvent;
     private static final double PRIX_PAR_PLACE = 10.0;
@@ -59,13 +64,22 @@ public class ReservationEvenementController {
     }
 
     private void updatePrix() {
+        String input = nbPlacesField.getText().trim();
+        if (input.isEmpty()) {
+            prixLabel.setText("0.0 TND");
+            return;
+        }
         try {
-            int nbPlaces = Integer.parseInt(nbPlacesField.getText());
-            if (nbPlaces < 0) throw new NumberFormatException();
+            int nbPlaces = Integer.parseInt(input);
+            if (nbPlaces < 0) {
+                prixLabel.setText("0.0 TND");
+                return;
+            }
             double prixTotal = nbPlaces * PRIX_PAR_PLACE;
-            prixLabel.setText(String.format("%.2f €", prixTotal));
+            // Use Locale.US to ensure period as decimal separator
+            prixLabel.setText(String.format(Locale.US, "%.2f TND", prixTotal));
         } catch (NumberFormatException e) {
-            prixLabel.setText("0.0 €");
+            prixLabel.setText("0.0 TND");
         }
     }
 
@@ -77,27 +91,73 @@ public class ReservationEvenementController {
                 return;
             }
 
-            String nbPlacesText = nbPlacesField.getText();
-            if (nbPlacesText == null || nbPlacesText.isEmpty()) {
+            // Validate number of places
+            String nbPlacesText = nbPlacesField.getText().trim();
+            System.out.println("Saisie brute (nbPlaces): [" + nbPlacesText + "]");
+            if (nbPlacesText.isEmpty()) {
                 showAlert("Erreur", "Veuillez entrer le nombre de places.", Alert.AlertType.ERROR);
                 return;
             }
 
-            int nbPlaces = Integer.parseInt(nbPlacesText);
+            int nbPlaces;
+            try {
+                nbPlaces = Integer.parseInt(nbPlacesText);
+                System.out.println("Nombre de places converti: " + nbPlaces);
+            } catch (NumberFormatException e) {
+                System.out.println("Erreur de conversion pour nbPlaces: [" + nbPlacesText + "]");
+                showAlert("Erreur", "Veuillez entrer un nombre entier valide (ex. 1, 2, 3).", Alert.AlertType.ERROR);
+                return;
+            }
+
             if (nbPlaces <= 0) {
                 showAlert("Erreur", "Le nombre de places doit être supérieur à 0.", Alert.AlertType.ERROR);
                 return;
             }
-            Utilisateur user = UserSession.getCurrentUser();
-            double prix = Double.parseDouble(prixLabel.getText().replace(" €", ""));
 
+            // Validate price
+            String prixText = prixLabel.getText().replace(" TND", "").trim();
+            System.out.println("Saisie brute (prix): [" + prixText + "]");
+            if (prixText.isEmpty()) {
+                showAlert("Erreur", "Le prix est invalide ou non défini.", Alert.AlertType.ERROR);
+                return;
+            }
+
+            double prix;
+            try {
+                // First try parsing with default locale (expects period)
+                prix = Double.parseDouble(prixText);
+                System.out.println("Prix converti: " + prix);
+            } catch (NumberFormatException e) {
+                System.out.println("Erreur de conversion standard pour prix: [" + prixText + "]");
+                try {
+                    // Fallback: Parse with locale that uses comma (e.g., fr_FR)
+                    DecimalFormatSymbols symbols = new DecimalFormatSymbols(new Locale("fr", "FR"));
+                    symbols.setDecimalSeparator(',');
+                    DecimalFormat decimalFormat = new DecimalFormat("#,##0.00", symbols);
+                    Number parsedNumber = decimalFormat.parse(prixText);
+                    prix = parsedNumber.doubleValue();
+                    System.out.println("Prix converti avec DecimalFormat: " + prix);
+                } catch (Exception ex) {
+                    System.out.println("Erreur de conversion finale pour prix: [" + prixText + "]");
+                    showAlert("Erreur", "Le prix doit être un nombre valide (ex. 50.00 ou 50,00).", Alert.AlertType.ERROR);
+                    return;
+                }
+            }
+
+            if (prix < 0) {
+                showAlert("Erreur", "Le prix ne peut pas être négatif.", Alert.AlertType.ERROR);
+                return;
+            }
+
+            // Proceed with reservation
+            Utilisateur user = UserSession.getCurrentUser();
             ReservationEvenement reservation = new ReservationEvenement();
             reservation.setIdEvenement(selectedEvent.getIdEvenement());
-            reservation.setIdUtilisateur(user.getId_utilisateur()); // Remplacez par l'utilisateur connecté
+            reservation.setIdUtilisateur(user.getId_utilisateur());
             reservation.setNbPlaces(nbPlaces);
             reservation.setDateReservation(LocalDate.now());
-            reservation.setStatut("en attente");
-            reservation.setPrix(prix); // Assurez-vous que ce champ existe dans votre classe
+            reservation.setStatut_reservation("en attente");
+            reservation.setPrix(prix);
 
             ServiceReservationEvenement service = new ServiceReservationEvenement();
             service.reserver(reservation);
@@ -105,11 +165,9 @@ public class ReservationEvenementController {
             showAlert("Succès", "Réservation effectuée avec succès !", Alert.AlertType.INFORMATION);
             retourAccueil(event);
 
-        } catch (NumberFormatException e) {
-            showAlert("Erreur", "Le nombre de places doit être un entier.", Alert.AlertType.ERROR);
         } catch (Exception e) {
             e.printStackTrace();
-            showAlert("Erreur", "Une erreur est survenue : " + e.getMessage(), Alert.AlertType.ERROR);
+            showAlert("Erreur", "Une erreur inattendue est survenue : " + e.getMessage(), Alert.AlertType.ERROR);
         }
     }
 

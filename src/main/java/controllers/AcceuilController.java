@@ -24,6 +24,9 @@ public class AcceuilController {
     @FXML private FlowPane eventsList;
     private Evenement selectedEvent;
     @FXML private TextField searchField;
+    @FXML
+    private Button MenuPassager;
+
 
     @FXML
     public void initialize() {
@@ -175,17 +178,32 @@ public class AcceuilController {
             e.printStackTrace();
         }
     }
-   /* @FXML
-    private void allerAjouterEvenement(ActionEvent event) {
-        try {
-            Parent root = FXMLLoader.load(getClass().getResource("/fxml/AjouterEvenement.fxml"));
-            Scene scene = new Scene(root);
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(scene);
-            stage.show();
-        } catch (Exception e) {
-            e.printStackTrace();
-            showAlert("Erreur", "Erreur lors du chargement de la page d'ajout");
-        }*/
+
+    public void MenuPassager(ActionEvent actionEvent) { try {
+        // Load the AcceuilReclamation FXML
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/Views/MenuPassager.fxml"));
+        Parent root = loader.load();
+
+        // Create a new scene with the loaded FXML
+        Scene scene = new Scene(root);
+
+        // Get the current stage
+        Stage stage = (Stage) MenuPassager.getScene().getWindow();
+
+        // Set the new scene
+        stage.setScene(scene);
+        stage.setTitle("MenuPassager");
+        stage.show();
+    } catch (IOException e) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Erreur");
+        alert.setHeaderText("Erreur de navigation");
+        alert.setContentText("Une erreur est survenue lors de la navigation: " + e.getMessage());
+        alert.showAndWait();
+    }
+    }
+
+
 }
+
 
